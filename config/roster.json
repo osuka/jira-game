@@ -1,0 +1,155 @@
+{
+  "teams": [
+    {
+      "id": "ONES",
+      "name": "ONES",
+      "memberIds": [
+        "maya@example.cat",
+        "felix@example.cat",
+        "lena@example.cat",
+        "dev@example.cat",
+        "iris@example.cat"
+      ],
+      "color": "#a9e793"
+    },
+    {
+      "id": "TWOS",
+      "name": "TWOS",
+      "memberIds": [
+        "sam@example.cat",
+        "noor@example.cat",
+        "jules@example.cat",
+        "chen@example.cat",
+        "ada@example.cat",
+        "maya@example.cat"
+      ],
+      "color": "#7ccce8"
+    },
+    {
+      "id": "THREES",
+      "name": "THREES",
+      "memberIds": [
+        "priya@example.cat",
+        "owen@example.cat",
+        "amara@example.cat",
+        "tess@example.cat",
+        "hugo@example.cat",
+        "chen@example.cat"
+      ],
+      "color": "#ceb4fa"
+    },
+    {
+      "id": "DESIGNUX",
+      "name": "DESIGNUX",
+      "memberIds": [
+        "robin@example.cat"
+      ]
+    },
+    {
+      "id": "UI",
+      "name": "UI",
+      "memberIds": [
+        "alex@example.cat"
+      ]
+    },
+    {
+      "id": "EXPORTS",
+      "name": "EXPORTS",
+      "memberIds": [
+        "kim@example.cat"
+      ]
+    }
+  ],
+  "members": [
+    {
+      "id": "maya@example.cat",
+      "shortName": "Maya",
+      "emoji": "🦊"
+    },
+    {
+      "id": "felix@example.cat",
+      "shortName": "Felix",
+      "emoji": "🐙"
+    },
+    {
+      "id": "lena@example.cat",
+      "shortName": "Lena",
+      "emoji": "🌿"
+    },
+    {
+      "id": "dev@example.cat",
+      "shortName": "Dev",
+      "emoji": "🐝"
+    },
+    {
+      "id": "iris@example.cat",
+      "shortName": "Iris",
+      "emoji": "🦉"
+    },
+    {
+      "id": "sam@example.cat",
+      "shortName": "Sam",
+      "emoji": "🐳"
+    },
+    {
+      "id": "noor@example.cat",
+      "shortName": "Noor",
+      "emoji": "🌙"
+    },
+    {
+      "id": "jules@example.cat",
+      "shortName": "Jules",
+      "emoji": "🦋"
+    },
+    {
+      "id": "chen@example.cat",
+      "shortName": "Chen",
+      "emoji": "🐲"
+    },
+    {
+      "id": "ada@example.cat",
+      "shortName": "Ada",
+      "emoji": "🪻"
+    },
+    {
+      "id": "priya@example.cat",
+      "shortName": "Priya",
+      "emoji": "🐼"
+    },
+    {
+      "id": "owen@example.cat",
+      "shortName": "Owen",
+      "emoji": "🦦"
+    },
+    {
+      "id": "amara@example.cat",
+      "shortName": "Amara",
+      "emoji": "☀️"
+    },
+    {
+      "id": "tess@example.cat",
+      "shortName": "Tess",
+      "emoji": "🐢"
+    },
+    {
+      "id": "hugo@example.cat",
+      "shortName": "Hugo",
+      "emoji": "🦜"
+    },
+    {
+      "id": "robin@example.cat",
+      "shortName": "Robin",
+      "emoji": "🎨"
+    },
+    {
+      "id": "alex@example.cat",
+      "shortName": "Alex",
+      "emoji": "🐱"
+    },
+    {
+      "id": "kim@example.cat",
+      "shortName": "Kim",
+      "emoji": "📦"
+    }
+  ]
+}

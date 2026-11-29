@@ -1,0 +1,852 @@
+{
+  "releases": [
+    {
+      "id": "REL-201",
+      "name": "Smart order routing",
+      "description": "Route incoming orders to the best eligible venue.\n\nWhen several venues are eligible, compare fresh quotes and use deterministic tie-breaks so the same inputs produce the same route. The customer portal shows the selected venue when appropriate, and staging tests cover timeouts and partial acknowledgements.",
+      "epics": [
+        {
+          "id": "EP-11",
+          "team": "ONES",
+          "title": "Routing engine",
+          "stories": [
+            {
+              "id": "EX-101",
+              "title": "Apply venue eligibility from the capability matrix",
+              "team": "ONES",
+              "owner": "Maya",
+              "status": "blocked",
+              "dependencies": [
+                "EX-104"
+              ],
+              "assigneeId": "maya@example.cat",
+              "subtasks": [
+                {
+                  "id": "SUB-1",
+                  "storyPoints": 2,
+                  "title": "Map venue capability flags",
+                  "status": "done",
+                  "owner": "Maya",
+                  "assigneeId": "maya@example.cat",
+                  "description": "Map the gateway flags for order type, instrument, and time in force into the router's capability format. Treat a missing flag as unsupported until the venue confirms it."
+                },
+                {
+                  "id": "SUB-2",
+                  "title": "Apply the eligibility rules to the router",
+                  "status": "blocked",
+                  "owner": "Maya",
+                  "assigneeId": "maya@example.cat",
+                  "description": "Run the eligibility rules before requesting quotes. Keep the rejected venue and the first failed rule in routing diagnostics so support can explain the outcome."
+                },
+                {
+                  "id": "SUB-3",
+                  "title": "Add routing fixtures for unsupported order types",
+                  "status": "todo",
+                  "description": "Add one fixture for a venue that lacks stop orders and one for an unsupported time in force. Assert that eligible alternatives are still considered and a rejection is returned when no venue remains."
+                }
+              ],
+              "description": "Use the venue capability contract to rule out venues that cannot handle the incoming order. Check the instrument, order type, time in force, and customer routing permissions before asking for quotes.\n\nWhen no venue is eligible, return a stable rejection code and record the capability rule that caused the rejection. Add fixtures for unsupported instruments and orders with restricted execution venues."
+            },
+            {
+              "id": "EX-102",
+              "storyPoints": 5,
+              "title": "Handle stale routing quotes",
+              "team": "ONES",
+              "owner": "Felix",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "felix@example.cat",
+              "description": "Discard quotes whose timestamps exceed the venue-specific freshness window. Request a fresh quote when time permits. If the order deadline is too close, remove the venue from consideration and record the quote age in routing diagnostics."
+            },
+            {
+              "id": "EX-103",
+              "title": "Add deterministic venue tie-breaks",
+              "team": "ONES",
+              "status": "testing",
+              "dependencies": [],
+              "description": "Break equal-price ties by configured venue priority, then venue ID. Verify that shuffled responses always produce the same route."
+            }
+          ],
+          "assigneeId": "dev@example.cat",
+          "owner": "Dev",
+          "description": "Filter venues using the contract supplied by TWOS, then compare quotes within each venue’s freshness window. Define a stable tie-break order for equal prices and test the outcome for expired quotes, unsupported order types, and venues that respond out of order.",
+          "dueInDays": 6
+        },
+        {
+          "id": "EP-12",
+          "team": "TWOS",
+          "title": "Venue gateway",
+          "stories": [
+            {
+              "id": "EX-104",
+              "title": "Publish the venue capability contract",
+              "team": "TWOS",
+              "owner": "Sam",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "sam@example.cat",
+              "subtasks": [
+                {
+                  "id": "SUB-4",
+                  "title": "Document required capability fields",
+                  "status": "done",
+                  "owner": "Sam",
+                  "assigneeId": "sam@example.cat",
+                  "description": "Document the required keys, allowed values, and one sample venue capability payload. Call out the fields that will reject a payload when absent."
+                },
+                {
+                  "id": "SUB-5",
+                  "title": "Publish the contract to the staging registry",
+                  "status": "done",
+                  "owner": "Sam",
+                  "assigneeId": "sam@example.cat",
+                  "description": "Register the contract version in staging and attach the compatibility report. Confirm the router can retrieve the schema using its staging service account."
+                }
+              ],
+              "description": "Publish the venue capability contract for the routing engine, including supported order types, instruments, and time-in-force flags.\n\nInclude a versioned example for each staging venue and document how the routing engine should handle unknown or missing capability flags."
+            },
+            {
+              "id": "EX-105",
+              "title": "Normalize partial acknowledgements",
+              "team": "TWOS",
+              "owner": "Noor",
+              "status": "testing",
+              "dependencies": [],
+              "assigneeId": "noor@example.cat",
+              "description": "Translate partial venue responses into a single acknowledgement model. Preserve accepted quantity, remaining quantity, and any rejection reason. Verify the client can distinguish a partially accepted order from an order still waiting for its first acknowledgement."
+            },
+            {
+              "id": "EX-106",
+              "storyPoints": 8,
+              "title": "Replay gateway timeouts in staging",
+              "team": "TWOS",
+              "owner": "Jules",
+              "status": "deploying",
+              "dependencies": [],
+              "assigneeId": "jules@example.cat",
+              "description": "Replay timeouts before and after venue acknowledgement in staging. Confirm retries keep the original order reference and never submit a second order."
+            }
+          ],
+          "assigneeId": "chen@example.cat",
+          "owner": "Chen",
+          "description": "Publish a versioned capability contract from the venue gateway and normalize partial acknowledgements for the router. Replay timeouts before and after the first acknowledgement in staging so retries preserve order identity and do not submit duplicates.",
+          "dueInDays": 6
+        },
+        {
+          "id": "EP-13",
+          "team": "UI",
+          "title": "Route transparency",
+          "stories": [
+            {
+              "id": "EX-107",
+              "title": "Show selected venue in order details",
+              "team": "UI",
+              "owner": "Alex",
+              "status": "todo",
+              "dependencies": [
+                "EX-122"
+              ],
+              "assigneeId": "alex@example.cat",
+              "description": "Add the selected venue to order details after the first routing decision. Use the venue's display name and keep it visible on filled and cancelled orders."
+            },
+            {
+              "id": "EX-108",
+              "title": "Hide route explanations for market orders",
+              "team": "UI",
+              "owner": "Alex",
+              "status": "deploying",
+              "dependencies": [],
+              "assigneeId": "alex@example.cat",
+              "description": "Omit route explanations on market orders while retaining the execution venue. Verify that limit orders still show the explanation and the row leaves no empty label behind."
+            }
+          ],
+          "assigneeId": "alex@example.cat",
+          "owner": "Alex",
+          "description": "Show the execution venue in customer order details once it is known. Keep explanations visible where they help customers understand limit-order routing, and remove the empty explanation row for market orders while preserving the venue information.",
+          "dueInDays": 12
+        }
+      ],
+      "dueInDays": 12
+    },
+    {
+      "id": "REL-202",
+      "name": "Request enrichment",
+      "description": "Add customer, FX and instrument context before routing.\n\nLook up customer entitlements, instrument details, and FX reference rates before routing. Keep the order flowing when an optional provider fails, flag unusable payloads clearly, and give on-call a breakdown of provider latency and missing fields.",
+      "epics": [
+        {
+          "id": "EP-21",
+          "team": "TWOS",
+          "title": "Reference data",
+          "stories": [
+            {
+              "id": "EX-109",
+              "title": "Fetch customer tier from the entitlements API",
+              "team": "TWOS",
+              "owner": "Chen",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "chen@example.cat",
+              "subtasks": [
+                {
+                  "id": "SUB-6",
+                  "title": "Map tier values into the enrichment payload",
+                  "status": "started",
+                  "owner": "Chen",
+                  "assigneeId": "chen@example.cat",
+                  "description": "Translate the entitlement service's tier codes into the request schema. Keep unknown and missing tiers distinguishable in diagnostics and share the mapping with the validation team."
+                },
+                {
+                  "id": "SUB-7",
+                  "title": "Test the entitlements timeout fallback",
+                  "status": "todo",
+                  "owner": "Chen",
+                  "assigneeId": "chen@example.cat",
+                  "description": "Simulate an entitlements request that exceeds the enrichment deadline. Assert that routing continues with the original payload and a timeout metric is recorded."
+                }
+              ],
+              "description": "Look up the customer tier before routing. Use the entitlements API and keep the order payload unchanged when the tier is unavailable."
+            },
+            {
+              "id": "EX-110",
+              "title": "Integrate FX reference quotes",
+              "team": "TWOS",
+              "owner": "Ada",
+              "status": "deploying",
+              "dependencies": [],
+              "assigneeId": "ada@example.cat",
+              "description": "Attach the reference FX quote used to normalize the order value. Store the rate, currency pair, provider timestamp, and applied rounding together. Cover inverse pairs and stale rates in tests so the router can reject an unusable rate consistently."
+            },
+            {
+              "id": "EX-111",
+              "title": "Add a circuit breaker for instrument lookups",
+              "team": "TWOS",
+              "owner": "Sam",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "sam@example.cat",
+              "description": "Open the instrument lookup circuit after repeated provider failures. Allow one probe during recovery and verify that other enrichment providers keep serving requests when the circuit is open."
+            }
+          ],
+          "assigneeId": "noor@example.cat",
+          "owner": "Noor",
+          "description": "Integrate the entitlements, FX reference, and instrument providers into the request pipeline. Pass along the provider timestamp and provenance where needed, and make optional enrichment fall back cleanly when providers time out or rate-limit callers.",
+          "dueInDays": 17
+        },
+        {
+          "id": "EP-22",
+          "team": "THREES",
+          "title": "Enrichment monitoring",
+          "stories": [
+            {
+              "id": "EX-112",
+              "title": "Build a Grafana latency breakdown by provider",
+              "team": "THREES",
+              "owner": "Priya",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "priya@example.cat",
+              "description": "Create Grafana panels for p50, p95, and p99 enrichment latency broken down by provider. Separate timeouts from successful calls and link each panel to the corresponding provider runbook."
+            },
+            {
+              "id": "EX-113",
+              "title": "Track missing enrichment in Databricks",
+              "team": "THREES",
+              "owner": "Owen",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "owen@example.cat",
+              "description": "Write a Databricks query that groups missing enrichment fields by provider and customer segment. Count each request once per missing field and compare the daily result against the gateway event totals."
+            },
+            {
+              "id": "EX-114",
+              "title": "Alert on sustained provider errors",
+              "team": "THREES",
+              "owner": "Amara",
+              "status": "wont-do",
+              "dependencies": [],
+              "assigneeId": "amara@example.cat",
+              "description": "Alert when a provider's error rate stays elevated for five minutes at meaningful traffic volume. Verify alerts identify the provider and recover without repeating during a single outage."
+            }
+          ],
+          "assigneeId": "tess@example.cat",
+          "owner": "Tess",
+          "description": "Give on-call one view of enrichment latency and error rates by provider. Build a Grafana panel and a Databricks report for missing data, and set an alert threshold that distinguishes sustained errors from isolated calls.",
+          "dueInDays": 24
+        },
+        {
+          "id": "EP-23",
+          "team": "ONES",
+          "title": "Order validation",
+          "stories": [
+            {
+              "id": "EX-115",
+              "title": "Validate enriched payloads",
+              "team": "ONES",
+              "owner": "Dev",
+              "status": "todo",
+              "dependencies": [
+                "EX-109",
+                "EX-111"
+              ],
+              "assigneeId": "dev@example.cat",
+              "description": "Validate the enriched payload before handing it to the router. Accept optional fields when absent, reject invalid values with field paths, and record the active schema version alongside the result."
+            },
+            {
+              "id": "EX-116",
+              "title": "Add schema compatibility fixtures",
+              "team": "ONES",
+              "owner": "Iris",
+              "status": "wont-do",
+              "dependencies": [],
+              "assigneeId": "iris@example.cat",
+              "description": "Create fixtures for current payloads and the two previous schema versions. Run them against the validator and flag accidental breaking changes in CI."
+            },
+            {
+              "id": "EX-117",
+              "title": "Return actionable validation errors",
+              "team": "ONES",
+              "owner": "Maya",
+              "status": "todo",
+              "dependencies": [],
+              "assigneeId": "maya@example.cat",
+              "description": "Return the invalid field, an error code, and a brief correction hint. Keep provider payloads and internal identifiers out of customer-facing messages."
+            }
+          ],
+          "assigneeId": "felix@example.cat",
+          "owner": "Felix",
+          "description": "Validate the enriched order before routing. Maintain fixtures for older payload versions, identify invalid fields precisely, and return correction hints that are understandable to customers and useful to partner integrators."
+        }
+      ],
+      "dueInDays": 24
+    },
+    {
+      "id": "REL-203",
+      "name": "Customer order console",
+      "description": "Give customers real-time order progress and rejection details.\n\nShow fills, corrections, and cancellations in a customer-facing order timeline. The portal must replay events missed during a disconnect, avoid duplicate events after reconnect, and explain rejected orders with language customers can act on.",
+      "epics": [
+        {
+          "id": "EP-31",
+          "team": "DESIGNUX",
+          "title": "Order timeline",
+          "stories": [
+            {
+              "id": "EX-118",
+              "title": "Approve timeline states and empty states",
+              "team": "DESIGNUX",
+              "owner": "Robin",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "robin@example.cat",
+              "description": "Review the timeline from submission through cancellation or fill. Approve the copy for empty, loading, and temporarily disconnected states, including how the portal explains events that appear out of order after reconnecting."
+            },
+            {
+              "id": "EX-119",
+              "title": "Review rejection wording",
+              "team": "DESIGNUX",
+              "owner": "Robin",
+              "status": "wont-do",
+              "dependencies": [],
+              "assigneeId": "robin@example.cat",
+              "description": "Read through the rejection descriptions for common order failures. Replace internal venue codes with plain language and confirm the retry guidance is accurate."
+            }
+          ],
+          "assigneeId": "robin@example.cat",
+          "owner": "Robin",
+          "description": "Agree on the order timeline states and the copy for loading, empty, and temporarily disconnected screens. Review rejection language against real order failures and hand UI a list of approved labels, examples, and accessibility considerations.",
+          "dueInDays": 28
+        },
+        {
+          "id": "EP-32",
+          "team": "UI",
+          "title": "Customer portal",
+          "stories": [
+            {
+              "id": "EX-120",
+              "storyPoints": 13,
+              "title": "Render execution events in the portal",
+              "team": "UI",
+              "owner": "Alex",
+              "status": "todo",
+              "dependencies": [
+                "EX-118"
+              ],
+              "assigneeId": "alex@example.cat",
+              "description": "Render fills, corrections, and cancellations in the order timeline. Merge new events without jumping the scroll position when someone is looking at older activity."
+            },
+            {
+              "id": "EX-121",
+              "title": "Add a keyboard-accessible timeline",
+              "team": "UI",
+              "owner": "Alex",
+              "status": "todo",
+              "dependencies": [],
+              "assigneeId": "alex@example.cat",
+              "description": "Make the timeline operable with Tab and keyboard shortcuts already used by the portal. Check focus restoration when an order panel closes and verify that new events are announced without interrupting keyboard navigation."
+            }
+          ],
+          "assigneeId": "alex@example.cat",
+          "owner": "Alex",
+          "description": "Build the customer portal timeline for fills, corrections, and cancellations. Support keyboard navigation and preserve the customer’s place when new events arrive. Match the visual states and error copy approved by DESIGNUX.",
+          "dueInDays": 33
+        },
+        {
+          "id": "EP-33",
+          "team": "ONES",
+          "title": "Status streams",
+          "stories": [
+            {
+              "id": "EX-122",
+              "title": "Expose order lifecycle events to the portal",
+              "team": "ONES",
+              "owner": "Felix",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "felix@example.cat",
+              "description": "Expose order lifecycle events through the customer stream. Include a stable event ID, sequence, and order reference so the portal can recover after disconnecting."
+            },
+            {
+              "id": "EX-123",
+              "title": "Replay missed events after reconnect",
+              "team": "ONES",
+              "owner": "Lena",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "lena@example.cat",
+              "description": "Accept the last seen sequence when a client reconnects. Replay any missing events before switching back to live updates. Exercise the boundary where a fill is emitted during replay and confirm it arrives exactly once."
+            },
+            {
+              "id": "EX-124",
+              "title": "Correlate rejection codes with events",
+              "team": "ONES",
+              "owner": "Dev",
+              "status": "testing",
+              "dependencies": [],
+              "assigneeId": "dev@example.cat",
+              "description": "Attach a normalized rejection code to lifecycle events and retain the source operation for diagnosis. Add a fixture for a venue that returns an unknown code."
+            }
+          ],
+          "assigneeId": "maya@example.cat",
+          "owner": "Maya",
+          "description": "Publish order lifecycle events with stable identifiers and sequence numbers. Add replay for missed events and normalize venue rejection codes so the portal can show a helpful message even when it reconnects after an interruption.",
+          "dueInDays": 37
+        }
+      ],
+      "dueInDays": 37
+    },
+    {
+      "id": "REL-204",
+      "name": "Execution audit export",
+      "description": "Deliver a reconciliation feed for fills, corrections and cancellations.\n\nPublish an immutable execution feed and a customer CSV export for reconciliation. Carry stable IDs through retries, link corrections to original fills, and flag discrepancies between execution events and the ledger before signoff.",
+      "epics": [
+        {
+          "id": "EP-41",
+          "team": "THREES",
+          "title": "Audit pipeline",
+          "stories": [
+            {
+              "id": "EX-125",
+              "title": "Publish the immutable execution schema",
+              "team": "THREES",
+              "owner": "Tess",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "tess@example.cat",
+              "description": "Publish the versioned schema for executions and later corrections. Document which fields stay immutable and how consumers link correction records to original fills."
+            },
+            {
+              "id": "EX-126",
+              "title": "Backfill late correction events",
+              "team": "THREES",
+              "owner": "Hugo",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "hugo@example.cat",
+              "description": "Backfill late corrections for the last reporting window. Preserve original event times, verify the correction links, and compare the reconciled totals before publishing the revised feed."
+            },
+            {
+              "id": "EX-127",
+              "title": "Compare fill totals against the ledger",
+              "team": "THREES",
+              "owner": "Priya",
+              "status": "testing",
+              "dependencies": [],
+              "assigneeId": "priya@example.cat",
+              "description": "Compare fill totals with ledger entries by venue, currency, and settlement date. Produce a discrepancy report that links back to the individual fill IDs and highlights rounding differences separately."
+            }
+          ],
+          "assigneeId": "owen@example.cat",
+          "owner": "Owen",
+          "description": "Define an immutable execution schema for fills and corrections. Backfill late events with their original event times and compare ledger totals by venue and settlement date before publishing the revised feed.",
+          "dueInDays": 41
+        },
+        {
+          "id": "EP-42",
+          "team": "EXPORTS",
+          "title": "Delivery pipeline",
+          "stories": [
+            {
+              "id": "EX-128",
+              "title": "Map audit records to the customer CSV contract",
+              "team": "EXPORTS",
+              "owner": "Kim",
+              "status": "blocked",
+              "dependencies": [
+                "EX-125"
+              ],
+              "assigneeId": "kim@example.cat",
+              "description": "Map execution records into the agreed CSV columns. Preserve decimal precision, escape customer references containing commas or quotes, and include one file that covers fills, corrections, and cancellations."
+            },
+            {
+              "id": "EX-129",
+              "title": "Validate an end-to-end export sample",
+              "team": "EXPORTS",
+              "owner": "Kim",
+              "status": "testing",
+              "dependencies": [],
+              "assigneeId": "kim@example.cat",
+              "description": "Generate a sample export from staging and open it with the customer's import fixture. Verify the header, row count, timestamps, and linkage between a correction and its original fill."
+            }
+          ],
+          "assigneeId": "kim@example.cat",
+          "owner": "Kim",
+          "description": "Translate audit records into the agreed customer CSV format. Preserve decimal precision and stable identifiers, then validate a full staging export against the customer import fixture before approving the change.",
+          "dueInDays": 49
+        },
+        {
+          "id": "EP-43",
+          "team": "TWOS",
+          "title": "Signoff checks",
+          "stories": [
+            {
+              "id": "EX-130",
+              "title": "Add export lag metrics",
+              "team": "TWOS",
+              "owner": "Noor",
+              "status": "testing",
+              "dependencies": [],
+              "assigneeId": "noor@example.cat",
+              "description": "Measure the time from execution ingestion to export availability. Tag by destination and add an alert when queued exports exceed the delivery window."
+            },
+            {
+              "id": "EX-131",
+              "title": "Verify audit record IDs across retries",
+              "team": "TWOS",
+              "owner": "Jules",
+              "status": "deploying",
+              "dependencies": [],
+              "assigneeId": "jules@example.cat",
+              "description": "Retry the same export job twice and compare its record IDs with the first run. Confirm downstream consumers can safely deduplicate repeated deliveries."
+            },
+            {
+              "id": "EX-132",
+              "storyPoints": 5,
+              "title": "Deploy reconciliation checks to staging",
+              "team": "TWOS",
+              "owner": "Chen",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "chen@example.cat",
+              "subtasks": [
+                {
+                  "id": "SUB-8",
+                  "title": "Provision the staging reconciliation schedule",
+                  "status": "done",
+                  "owner": "Chen",
+                  "assigneeId": "chen@example.cat",
+                  "description": "Set up the reconciliation job in staging with a nightly schedule. Confirm it uses the staging ledger and writes metrics to the shared Grafana data source."
+                },
+                {
+                  "id": "SUB-9",
+                  "title": "Check staging alerts after the first run",
+                  "status": "todo",
+                  "owner": "Chen",
+                  "assigneeId": "chen@example.cat",
+                  "description": "Review the first scheduled run and confirm that a seeded reconciliation mismatch raises the expected alert. Close out the check after the alert resolves."
+                }
+              ],
+              "description": "Deploy reconciliation checks to staging and confirm that discrepancies surface in the Grafana dashboard."
+            }
+          ],
+          "assigneeId": "sam@example.cat",
+          "owner": "Sam",
+          "description": "Verify that execution exports retain record IDs across retries and measure their delivery lag. Deploy reconciliation checks to staging and drive a seeded discrepancy through the alerts before signing off the rollout."
+        }
+      ],
+      "dueInDays": 49
+    },
+    {
+      "id": "REL-205",
+      "name": "Venue health dashboard",
+      "description": "Make venue incidents and order impact visible during on-call.\n\nCombine gateway heartbeats, acknowledgements, and rejection trends in a shared Grafana dashboard. Add a Databricks view for deeper analysis and links from each alert to the sampled orders it affected.",
+      "epics": [
+        {
+          "id": "EP-51",
+          "team": "THREES",
+          "title": "Dashboards",
+          "stories": [
+            {
+              "id": "EX-133",
+              "title": "Create Grafana panels for venue health",
+              "team": "THREES",
+              "owner": "Owen",
+              "status": "blocked",
+              "dependencies": [
+                "EX-136"
+              ],
+              "assigneeId": "owen@example.cat",
+              "description": "Build a Grafana panel for each venue's heartbeat, order acknowledgements, and rejection rate. Mark data gaps separately from venue outages and add a shared time-range filter for incident review."
+            },
+            {
+              "id": "EX-134",
+              "title": "Build a Databricks report for venue rejection trends",
+              "team": "THREES",
+              "owner": "Amara",
+              "status": "deploying",
+              "dependencies": [],
+              "assigneeId": "amara@example.cat",
+              "description": "Create a Databricks report grouping venue rejections by order type, hour, and normalized reason. Let on-call compare a daily snapshot with the prior week and export the underlying rows for incident review."
+            },
+            {
+              "id": "EX-135",
+              "title": "Add links from alerts to sampled orders",
+              "team": "THREES",
+              "owner": "Tess",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "tess@example.cat",
+              "description": "Add a link from each venue alert to a small sample of correlated orders. Include the incident time range so the destination opens with useful filters already applied."
+            }
+          ],
+          "assigneeId": "priya@example.cat",
+          "owner": "Priya",
+          "description": "Build Grafana panels for venue health and a Databricks report for rejection trends. Separate missing data from an actual outage and link alerts to affected orders using the venue and time range from the alert.",
+          "dueInDays": 60
+        },
+        {
+          "id": "EP-52",
+          "team": "TWOS",
+          "title": "Health probes",
+          "stories": [
+            {
+              "id": "EX-136",
+              "title": "Emit venue health signals",
+              "team": "TWOS",
+              "owner": "Ada",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "ada@example.cat",
+              "description": "Emit heartbeat, latency, and connection state signals from the gateway. Include venue and environment labels so dashboards can separate staging traffic from production."
+            },
+            {
+              "id": "EX-137",
+              "title": "Test failure recovery in staging",
+              "team": "TWOS",
+              "owner": "Sam",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "sam@example.cat",
+              "description": "Simulate a venue disconnect and reconnect in staging. Capture the order routing timeline, confirm queued events are recovered, and record how long the health signal takes to reflect the change."
+            },
+            {
+              "id": "EX-138",
+              "title": "Tune heartbeat alert thresholds",
+              "team": "TWOS",
+              "owner": "Noor",
+              "status": "wont-do",
+              "dependencies": [],
+              "assigneeId": "noor@example.cat",
+              "description": "Tune heartbeat alerts using observed jitter for each venue. Verify a short interruption recovers silently and a sustained outage still pages on-call."
+            }
+          ],
+          "assigneeId": "jules@example.cat",
+          "owner": "Jules",
+          "description": "Emit venue heartbeat and connection signals from the gateway. Simulate a disconnect and recovery in staging, then tune alert thresholds so short interruptions recover quietly while sustained outages page on-call.",
+          "dueInDays": 65
+        }
+      ],
+      "dueInDays": 65
+    },
+    {
+      "id": "REL-206",
+      "name": "Partner API onboarding",
+      "description": "Give partners a repeatable path from sandbox to production.\n\nGive partners sandbox quotas, example rejection payloads, and retry guidance. Validate authentication and idempotency in staging, enable production traffic per partner, and track how each onboarding cohort progresses.",
+      "epics": [
+        {
+          "id": "EP-61",
+          "team": "ONES",
+          "title": "Partner sandbox",
+          "stories": [
+            {
+              "id": "EX-139",
+              "title": "Add sandbox API quotas",
+              "team": "ONES",
+              "owner": "Iris",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "iris@example.cat",
+              "description": "Apply per-partner quotas to sandbox order requests. Return the quota window and reset time when throttled, and leave unrelated partner traffic unaffected."
+            },
+            {
+              "id": "EX-140",
+              "title": "Document idempotent order submission",
+              "team": "ONES",
+              "owner": "Maya",
+              "status": "wont-do",
+              "dependencies": [],
+              "assigneeId": "maya@example.cat",
+              "description": "Write examples showing how to reuse an idempotency key after a timeout. Explain which request fields must stay the same and how long the server remembers the key."
+            },
+            {
+              "id": "EX-141",
+              "title": "Generate example rejection payloads",
+              "team": "ONES",
+              "owner": "Felix",
+              "status": "todo",
+              "dependencies": [],
+              "assigneeId": "felix@example.cat",
+              "description": "Provide example rejection payloads for invalid instruments, expired quotes, and exhausted quotas. Include a sample request and the correction a partner should try for each case."
+            }
+          ],
+          "assigneeId": "lena@example.cat",
+          "owner": "Lena",
+          "description": "Provide a sandbox with per-partner quotas and clear rejection examples. Document how to reuse idempotency keys after timeouts and include a sample payload for the errors partners encounter most often.",
+          "dueInDays": 72
+        },
+        {
+          "id": "EP-62",
+          "team": "TWOS",
+          "title": "Partner integration",
+          "stories": [
+            {
+              "id": "EX-142",
+              "title": "Validate partner authentication in staging",
+              "team": "TWOS",
+              "owner": "Jules",
+              "status": "wont-do",
+              "dependencies": [],
+              "assigneeId": "jules@example.cat",
+              "description": "Test successful and expired partner credentials in staging. Confirm credential rotation takes effect without dropping unrelated partner sessions."
+            },
+            {
+              "id": "EX-143",
+              "title": "Test retry handling with partner traffic",
+              "team": "TWOS",
+              "owner": "Chen",
+              "status": "todo",
+              "dependencies": [],
+              "assigneeId": "chen@example.cat",
+              "description": "Send retried orders using recorded partner traffic. Include timeouts after acknowledgement and parallel submissions with the same key. Compare venue submissions against the original requests to detect duplicates."
+            },
+            {
+              "id": "EX-144",
+              "title": "Gate rollout by partner ID",
+              "team": "TWOS",
+              "owner": "Ada",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "ada@example.cat",
+              "description": "Put production rollout behind a partner allowlist. Confirm new partners stay on the existing path and that disabling a rollout entry takes effect without redeploying."
+            }
+          ],
+          "assigneeId": "sam@example.cat",
+          "owner": "Sam",
+          "description": "Exercise partner authentication and retries in staging with realistic traffic. Confirm that expired credentials and duplicate requests are handled consistently, and use a partner allowlist to control the production rollout."
+        },
+        {
+          "id": "EP-63",
+          "team": "THREES",
+          "title": "Integration analytics",
+          "stories": [
+            {
+              "id": "EX-145",
+              "title": "Publish onboarding completion metrics",
+              "team": "THREES",
+              "owner": "Hugo",
+              "status": "todo",
+              "dependencies": [
+                "EX-112"
+              ],
+              "assigneeId": "hugo@example.cat",
+              "description": "Publish metrics for sandbox activation, first successful order, and production enablement. Report how many partners move through each step and highlight where onboarding stalls."
+            },
+            {
+              "id": "EX-146",
+              "title": "Add synthetic order monitoring",
+              "team": "THREES",
+              "owner": "Priya",
+              "status": "started",
+              "dependencies": [],
+              "assigneeId": "priya@example.cat",
+              "description": "Submit a synthetic sandbox order on a regular schedule. Measure acknowledgement and final status, and alert when the same step fails repeatedly."
+            },
+            {
+              "id": "EX-147",
+              "title": "Export sandbox usage by partner",
+              "team": "THREES",
+              "owner": "Owen",
+              "status": "testing",
+              "dependencies": [],
+              "assigneeId": "owen@example.cat",
+              "description": "Export daily sandbox order counts and error totals by partner. Include the UTC reporting window and validate that retries do not inflate usage figures."
+            }
+          ],
+          "assigneeId": "amara@example.cat",
+          "owner": "Amara",
+          "description": "Track the path from sandbox activation to first successful order and production enablement. Add synthetic order monitoring, and publish partner usage with counts that exclude repeated deliveries and duplicate retries.",
+          "dueInDays": 80
+        }
+      ],
+      "dueInDays": 80
+    },
+    {
+      "id": "REL-207",
+      "name": "Venue onboarding checklist",
+      "status": "done",
+      "dueInDays": -22,
+      "resolvedInDays": -22,
+      "description": "Publish the venue onboarding checklist and close out the rollout.",
+      "epics": [
+        {
+          "id": "EP-43",
+          "team": "ONES",
+          "title": "Venue onboarding checklist",
+          "stories": [
+            {
+              "id": "EX-148",
+              "title": "Publish the venue onboarding checklist",
+              "team": "ONES",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "maya@example.cat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REL-208",
+      "name": "Legacy quote feed retirement",
+      "status": "done",
+      "dueInDays": -130,
+      "resolvedInDays": -130,
+      "description": "Switch off the legacy quote feed and close out the rollout.",
+      "epics": [
+        {
+          "id": "EP-44",
+          "team": "ONES",
+          "title": "Legacy quote feed retirement",
+          "stories": [
+            {
+              "id": "EX-149",
+              "title": "Switch off the legacy quote feed",
+              "team": "ONES",
+              "status": "done",
+              "dependencies": [],
+              "assigneeId": "maya@example.cat"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

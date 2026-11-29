@@ -1,0 +1,9 @@
+{
+  "title": "JIRA Releases Progress Tracker",
+  "subtitle": "Track releases, epics, and stories across teams",
+  "releaseMap": {
+    "title": "Releases",
+    "subtitle": "Pick a release to view its epics below"
+  },
+  "filterId": 10000
+}
